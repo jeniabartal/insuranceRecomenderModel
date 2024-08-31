@@ -1,5 +1,6 @@
 import pandas as pd
 import matplotlib.pyplot as plt
+from scipy.stats import shapiro
 
 
 def check_unknowns(index_df, col_name):
@@ -22,6 +23,17 @@ def show_bar(title, df):
     plt.title(title)
     plt.bar(count.index, count.values)
     plt.show()
+
+
+def check_shapiro(index_df):
+    # Perform Shapiro-Wilk test on the 'HouseCost' column
+    stat, p_value = shapiro(index_df)
+    print(f'Statistic: {stat}, p-value: {p_value}')
+    # Interpretation
+    if p_value < 0.05:
+        print("The data does not follow a normal distribution (reject H0).")
+    else:
+        print("The data follows a normal distribution (fail to reject H0).")
 
 
 # this function create stacked bar plots
@@ -55,4 +67,16 @@ def check_hist(index_df):
 def check_box(index_df):
     plt.title('%s box plot' % index_df.name)
     plt.boxplot(index_df, showmeans=True)
+    plt.show()
+
+
+def check_bar(index_df, name):
+    index_df = index_df.apply(reverse_hebrew_text)
+    frequency = index_df.value_counts()
+    plt.figure(figsize=(10, 6))
+    frequency.plot(kind='bar')
+    plt.title('Frequency of ' + name)
+    plt.xlabel(name)
+    plt.ylabel('Frequency')
+    plt.xticks(rotation=45)
     plt.show()
