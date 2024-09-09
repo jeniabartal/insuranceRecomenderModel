@@ -80,3 +80,11 @@ def check_bar(index_df, name):
     plt.ylabel('Frequency')
     plt.xticks(rotation=45)
     plt.show()
+def one_hot_encode(data, categories):
+    encoded_data = []
+    for item in data:
+        encoding = [0] * len(categories)
+        if item in categories:
+            encoding[categories.index(item)] = 1
+        encoded_data.append(encoding)
+    return encoded_data
