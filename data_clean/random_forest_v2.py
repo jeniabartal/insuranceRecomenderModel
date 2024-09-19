@@ -16,7 +16,7 @@ pd.set_option('display.max_columns', None)
 for file in files:
     key = file.split('/')[-1]
     dataframes_dict[key] = pd.read_csv(file)
-
+id_to_predict = 8
 # Initialize dictionaries to store models, encoders, scalers, feature names, and person rows
 models_dict = {}
 label_encoders_dict = {}
@@ -98,7 +98,7 @@ for key, df in dataframes_dict.items():
         print(f"Error during model training for {key}: {e}")
 
     # Create person row for person_id 102 and store it in a dictionary
-    person_rows = df[df['person_id'] == 102]
+    person_rows = df[df['person_id'] == id_to_predict]
 
     if not person_rows.empty:
         person_row_index = person_rows.index[0]
@@ -142,6 +142,6 @@ for key, model in models_dict.items():
 recommendation_counts = Counter(aggregated_predictions)
 top_5_recommendations = recommendation_counts.most_common(5)
 
-print("Top 5 Product Recommendations for person_id 102:")
+print(f"Top 5 Product Recommendations for person_id {id_to_predict}:")
 for product, count in top_5_recommendations:
     print(f"Product: {product}, Count: {count}")
