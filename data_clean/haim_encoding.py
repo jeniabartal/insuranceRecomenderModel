@@ -16,7 +16,7 @@ pd.set_option('display.max_columns', None)
 
 pd.options.display.max_rows = None
 ## Load the data into data frame
-df = pd.read_csv('../data/haim.csv')
+df = pd.read_csv('../data/supervised/haim.csv')
 
 # Identify categorical columns
 categorical_columns = df.select_dtypes(include=['object']).columns.tolist()

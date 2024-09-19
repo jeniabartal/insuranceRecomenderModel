@@ -8,13 +8,36 @@ from sklearn.preprocessing import OneHotEncoder
 import glob
 
 
-files = glob.glob('../data/*.csv')
+files = glob.glob('../data/supervised/*.csv')
 print(files)
 dataframes = []
 pd.set_option('display.max_rows', None)
 pd.set_option('display.max_columns', None)
 for file in files:
     dataframes.append(pd.read_csv(file))
+
+# List of person_ids to remove
+ids_to_remove = [102]  # Replace with the actual IDs you want to remove
+
+# Initialize an empty list to store modified DataFrames
+removed_rows_list = []
+
+# Iterate over each DataFrame in the list
+for i, df in enumerate(dataframes):
+    # Select rows with the specified person_ids to be removed
+    removed_rows = df[df['person_id'].isin(ids_to_remove)]
+    # Append these rows to the removed_rows_list
+    removed_rows_list.append(removed_rows)
+    # Remove these rows from the original DataFrame
+    dataframes[i] = df[~df['person_id'].isin(ids_to_remove)]
+
+# Concatenate all removed rows into a single DataFrame
+final_test_df = pd.concat(removed_rows_list, ignore_index=True)
+
+# Display the resulting DataFrame
+# print(final_test_df)
+
+
 
 
 # Initialize the Random Forest model
@@ -61,7 +84,7 @@ for i, df in enumerate(dataframes):
     print(f"Processing dataframe {i + 1}")
 
     # Identify the target column (you might need to adjust this logic)
-    target_column = 'target' if 'target' in df.columns else 'alternative_target' if 'alternative_target' in df.columns else None
+    target_column = 'product' if 'product' in df.columns else None
 
     if target_column is None:
         print(f"Skipping dataframe {i + 1} - no target column found")
@@ -89,8 +112,8 @@ for i, df in enumerate(dataframes):
     print("\n")
 
 # Final evaluation (optional, if you have a separate test set)
-final_test_df = ...  # Your final test dataframe
-X_final, y_final = prepare_dataframe(final_test_df, 'target_column')
+
+X_final, y_final = prepare_dataframe(final_test_df, 'product')
 y_final_pred = rf_model.predict(X_final)
 final_accuracy = accuracy_score(y_final, y_final_pred)
 final_f1 = f1_score(y_final, y_final_pred, average='weighted')
@@ -103,3 +126,21 @@ print(classification_report(y_final, y_final_pred))
 feature_importance = pd.DataFrame({'feature': X.columns, 'importance': rf_model.feature_importances_})
 feature_importance = feature_importance.sort_values('importance', ascending=False)
 print(feature_importance)
+
+# Select data for a specific person_id
+specific_person_id = 102  # Replace with the actual ID you want to predict
+specific_data = final_test_df[final_test_df['person_id'] == specific_person_id]
+
+# Drop non-feature columns (e.g., 'person_id' and target column)
+X_specific = specific_data.drop(columns=['person_id', 'product'])
+
+# Ensure preprocessing steps are applied (e.g., one-hot encoding, imputation)
+X_specific_prepared = prepare_onehot(X_specific)
+imputer = SimpleImputer(strategy='mean')
+X_specific_prepared = pd.DataFrame(imputer.fit_transform(X_specific_prepared), columns=X_specific_prepared.columns)
+
+# Run prediction
+y_specific_pred = rf_model.predict(X_specific_prepared)
+
+# Output prediction
+print(f"Predictions for person_id {specific_person_id}: {y_specific_pred}")
