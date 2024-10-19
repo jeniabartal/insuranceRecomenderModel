@@ -1,7 +1,7 @@
 import pandas as pd
 from sklearn.preprocessing import StandardScaler
 from sklearn.cluster import KMeans
-from sklearn.metrics import silhouette_score
+from sklearn.metrics import silhouette_score, davies_bouldin_score, calinski_harabasz_score
 import matplotlib.pyplot as plt
 import seaborn as sns
 
@@ -25,8 +25,10 @@ binary_columns = [
     'car_insurance',
     'business_insurance'
 ]
+
 # Remove identifier columns
 df.drop(columns=['person_id', 'household_id'], inplace=True)
+
 # Handle NaN values: fill NaNs with a default value (e.g., 0 for numeric columns)
 df['total_premia_person'] = df['total_premia_person'].fillna(df['total_premia_person'].median())
 df['accumulation'] = df['accumulation'].fillna(df['accumulation'].median())
@@ -43,12 +45,20 @@ scaler = StandardScaler()
 df[numeric_columns] = scaler.fit_transform(df[numeric_columns])
 
 # Run KMeans clustering
-kmeans = KMeans(n_clusters=7, random_state=1146)  # Adjust the number of clusters as needed
+kmeans = KMeans(n_clusters=4, random_state=1146)  # Adjust the number of clusters as needed
 df['cluster'] = kmeans.fit_predict(df[numeric_columns])
 
 # Calculate silhouette score
 silhouette_avg = silhouette_score(df[numeric_columns], df['cluster'])
 print(f'Silhouette Score: {silhouette_avg}')
+
+# Calculate Davies-Bouldin Index
+davies_bouldin_avg = davies_bouldin_score(df[numeric_columns], df['cluster'])
+print(f'Davies-Bouldin Index: {davies_bouldin_avg}')
+
+# Calculate Calinski-Harabasz Index
+calinski_harabasz_avg = calinski_harabasz_score(df[numeric_columns], df['cluster'])
+print(f'Calinski-Harabasz Index: {calinski_harabasz_avg}')
 
 # Plot the clusters
 plt.figure(figsize=(10, 6))
