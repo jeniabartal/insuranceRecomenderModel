@@ -1,6 +1,33 @@
 import pandas as pd
 import matplotlib.pyplot as plt
-from scipy.stats import shapiro
+import numpy as np
+from scipy.stats import shapiro, ks_2samp
+
+
+def calculate_metrics(y_predict, y_test):
+    # Convert to numpy arrays if inputs are pandas DataFrames or Series
+    if isinstance(y_predict, (pd.DataFrame, pd.Series)):
+        y_predict = y_predict.to_numpy()
+    if isinstance(y_test, (pd.DataFrame, pd.Series)):
+        y_test = y_test.to_numpy()
+
+    # Ensure that the input arrays have the same length
+    if len(y_predict) != len(y_test):
+        raise ValueError("The length of y_predict and y_test must be the same.")
+
+    # Calculate Absolute Difference
+    absolute_difference = np.abs(y_test - y_predict)
+    mean_absolute_difference = np.mean(absolute_difference)
+
+    # Calculate KS Statistic
+    ks_statistic, ks_p_value = ks_2samp(y_test.ravel(), y_predict.ravel())
+
+    return {
+        'Mean Absolute Difference': mean_absolute_difference,
+        'KS Statistic': ks_statistic,
+        'KS p-value': ks_p_value
+    }
+
 
 
 def check_unknowns(index_df, col_name):
@@ -80,6 +107,8 @@ def check_bar(index_df, name):
     plt.ylabel('Frequency')
     plt.xticks(rotation=45)
     plt.show()
+
+
 def one_hot_encode(data, categories):
     encoded_data = []
     for item in data:

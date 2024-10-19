@@ -2,11 +2,12 @@ import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import LabelEncoder, StandardScaler
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import classification_report, accuracy_score, confusion_matrix
+from sklearn.metrics import classification_report, accuracy_score, confusion_matrix, f1_score
 import matplotlib.pyplot as plt
 import seaborn as sns
 from collections import Counter
 import glob
+import common.functions as func
 
 files = glob.glob('../data/supervised/*.csv')
 print(files)
@@ -16,7 +17,7 @@ pd.set_option('display.max_columns', None)
 for file in files:
     key = file.split('/')[-1]
     dataframes_dict[key] = pd.read_csv(file)
-id_to_predict = 8
+id_to_predict = 105
 # Initialize dictionaries to store models, encoders, scalers, feature names, and person rows
 models_dict = {}
 label_encoders_dict = {}
@@ -86,6 +87,12 @@ for key, df in dataframes_dict.items():
 
         print("Accuracy Score:", accuracy_score(y_test, y_pred))
 
+        f1_weighted = f1_score(y_test, y_pred, average='weighted')
+
+        print(f"Weighted F1 Score: {f1_weighted}")
+        # metrics Absolute Difference, KS statistic
+        results = func.calculate_metrics(y_pred, y_test)
+        print(results)
         # Plot confusion matrix
         plt.figure(figsize=(10, 7))
         sns.heatmap(confusion_matrix(y_test, y_pred), annot=True, fmt='d', cmap='Blues')
